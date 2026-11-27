@@ -15,4 +15,12 @@ Open the local URL printed by Vite. To customize the display name, copy `.env.ex
 
 Run `npm run build` to produce `dist/` and `npm run preview` to check that build locally.
 
+## Workspace pages
+
+- `/tasks` is the task dashboard. `/` opens this page by default.
+- `/analytics` summarizes the tasks in this browser by status.
+- `/settings` controls whether to show sample tasks and offers an on-demand check of the [public GitHub Status API](https://www.githubstatus.com/api). This request uses no API key or cookies and sends no task or preference data.
+
+When serving `dist/` on a static host, configure navigation requests for the workspace routes to fall back to `index.html`. Vite's development and preview servers already do this.
+
 This milestone uses browser-local storage. Cloud attachments, accounts and roles, real-time collaboration, and document AI are later milestones.

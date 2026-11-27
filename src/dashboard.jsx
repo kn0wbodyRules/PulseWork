@@ -1,6 +1,13 @@
 import { useEffect, useState } from 'react'
-import { Activity, CalendarDays, CheckCircle2, Circle, CircleDot, LayoutGrid, Menu, Plus, X } from 'lucide-react'
+import { Activity, CalendarDays, ChartNoAxesColumnIncreasing, CheckCircle2, ChevronRight, Circle, CircleDot, LayoutGrid, ListTodo, Menu, Plus, Settings, X } from 'lucide-react'
+import { Link } from 'react-router'
 import { allTasksFilter, statuses } from './tasks.js'
+
+const workspaceLinks = [
+  { path: '/tasks', label: 'Tasks', Icon: ListTodo },
+  { path: '/analytics', label: 'Analytics', Icon: ChartNoAxesColumnIncreasing },
+  { path: '/settings', label: 'Settings', Icon: Settings },
+]
 
 const icons = {
   [allTasksFilter]: LayoutGrid,
@@ -17,47 +24,75 @@ const appearance = {
 
 const dateTimeFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' })
 const dueDateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeZone: 'UTC' })
+const traceHeights = [4, 7, 5, 11, 16, 25, 11, 4, 9, 17, 30, 49, 74, 39, 18, 8, 6, 16, 23, 12, 6, 11, 19, 35, 23, 13, 8, 4]
 
-export function Navbar({ appName, menuOpen, onToggleMenu, onNewTask, newTaskRef, menuButtonRef }) {
+export function Navbar({ appName, currentPage, menuOpen, onToggleMenu, onNavigate, onNewTask, newTaskRef, menuButtonRef }) {
   const MenuIcon = menuOpen ? X : Menu
+  const currentLabel = workspaceLinks.find(({ path }) => path === currentPage)?.label
 
   return (
     <header className="navbar">
       <div className="navbar-brand">
-        <button className="icon-button menu-toggle" type="button" ref={menuButtonRef} aria-label={menuOpen ? 'Close task views' : 'Open task views'} aria-expanded={menuOpen} aria-controls="task-views" onClick={onToggleMenu}>
+        <button className="icon-button menu-toggle" type="button" ref={menuButtonRef} aria-label={menuOpen ? 'Close workspace navigation' : 'Open workspace navigation'} aria-expanded={menuOpen} aria-controls="workspace-sidebar" onClick={onToggleMenu}>
           <MenuIcon size={21} aria-hidden="true" />
         </button>
-        <span className="brand-mark"><Activity size={21} strokeWidth={2.5} aria-hidden="true" /></span>
-        <span className="brand-name">{appName}</span>
+        <Link className="brand-link" to="/tasks" onClick={onNavigate}>
+          <span className="brand-mark"><Activity size={21} strokeWidth={2.3} aria-hidden="true" /></span>
+          <span className="brand-name">{appName}</span>
+        </Link>
       </div>
-      <button className="button primary" type="button" ref={newTaskRef} onClick={onNewTask}>
-        <Plus size={18} aria-hidden="true" /> New task
-      </button>
+      <div className="navbar-content">
+        {currentLabel && (
+          <p className="page-location"><span>Workspace</span><ChevronRight size={14} aria-hidden="true" /><strong>{currentLabel}</strong></p>
+        )}
+        {onNewTask && (
+          <button className="button primary" type="button" ref={newTaskRef} onClick={onNewTask}>
+            <Plus size={17} aria-hidden="true" /> New task
+          </button>
+        )}
+      </div>
     </header>
   )
 }
 
-export function Sidebar({ menuOpen, activeFilter, counts, onFilterChange }) {
+export function Sidebar({ menuOpen, currentPage, activeFilter, counts, onFilterChange, onNavigate }) {
   return (
-    <aside className={`sidebar${menuOpen ? ' is-open' : ''}`} id="task-views">
-      <nav aria-labelledby="task-views-label">
-        <h2 id="task-views-label">Task views</h2>
-        <ul className="task-views">
-          {[allTasksFilter, ...statuses].map((filter) => {
-            const Icon = icons[filter]
-
-            return (
-              <li key={filter}>
-                <button type="button" className="view-button" aria-pressed={filter === activeFilter} onClick={() => onFilterChange(filter)}>
+    <aside className={`sidebar${menuOpen ? ' is-open' : ''}`} id="workspace-sidebar">
+      <div className="sidebar-content">
+        <nav aria-labelledby="workspace-nav-label">
+          <h2 id="workspace-nav-label">Workspace</h2>
+          <ul className="sidebar-list">
+            {workspaceLinks.map(({ path, label, Icon }) => (
+              <li key={path}>
+                <Link className="view-button" to={path} aria-current={path === currentPage ? 'page' : undefined} onClick={onNavigate}>
                   <Icon size={18} aria-hidden="true" />
-                  <span>{filter}</span>
-                  <span className="view-count" aria-label={`${counts[filter]} tasks`}>{counts[filter]}</span>
-                </button>
+                  <span>{label}</span>
+                </Link>
               </li>
-            )
-          })}
-        </ul>
-      </nav>
+            ))}
+          </ul>
+        </nav>
+        {onFilterChange && (
+          <section aria-labelledby="task-views-label">
+            <h2 id="task-views-label">Task views</h2>
+            <ul className="sidebar-list">
+              {[allTasksFilter, ...statuses].map((filter) => {
+                const Icon = icons[filter]
+
+                return (
+                  <li key={filter}>
+                    <button type="button" className="view-button" aria-pressed={filter === activeFilter} onClick={() => onFilterChange(filter)}>
+                      <Icon size={18} aria-hidden="true" />
+                      <span>{filter}</span>
+                      <span className="view-count">{counts[filter]}</span>
+                    </button>
+                  </li>
+                )
+              })}
+            </ul>
+          </section>
+        )}
+      </div>
     </aside>
   )
 }
@@ -79,6 +114,11 @@ export function SystemBanner({ appName, mode }) {
           <span className="mode-label"><span className="mode-dot" aria-hidden="true" />{mode} mode</span>
           <time dateTime={now.toISOString()}>{dateTimeFormat.format(now)}</time>
         </div>
+      </div>
+      <div className="pulse-trace" aria-hidden="true">
+        {traceHeights.map((height, index) => (
+          <span key={index} style={{ '--amplitude': `${height}%`, '--delay': `${index * 18}ms` }} />
+        ))}
       </div>
     </section>
   )
