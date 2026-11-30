@@ -23,4 +23,4 @@ Run `npm run build` to produce `dist/` and `npm run preview` to check that build
 
 When serving `dist/` on a static host, configure navigation requests for the workspace routes to fall back to `index.html`. Vite's development and preview servers already do this.
 
-This milestone uses browser-local storage. Cloud attachments, accounts and roles, real-time collaboration, and document AI are later milestones.
+The dashboard uses browser-local storage. The [Express and MongoDB backend](pulseworks-backend/README.md) provides task and user CRUD endpoints for local development. Authentication, cloud attachments, real-time collaboration, and document AI are later milestones.
