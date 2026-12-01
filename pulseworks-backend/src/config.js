@@ -12,7 +12,10 @@ export function readConfig(env = process.env) {
   }
 
   const origins = (env.CORS_ORIGINS ?? '').split(',').map((origin) => origin.trim()).filter(Boolean)
-  return { host, port, mongoUri, allowedOrigins: new Set(origins.map(parseOrigin)), production: env.NODE_ENV === 'production' }
+  return {
+    host, port, mongoUri, allowedOrigins: new Set(origins.map(parseOrigin)), production: env.NODE_ENV === 'production',
+    cloudinaryUrl: env.CLOUDINARY_URL?.trim(),
+  }
 }
 
 function parseOrigin(origin) {

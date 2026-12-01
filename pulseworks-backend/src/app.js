@@ -3,14 +3,15 @@ import express from 'express'
 import helmet from 'helmet'
 import mongoose from 'mongoose'
 import { ApiError, databaseUnavailable, errorHandler } from './errors.js'
-import { taskRoutes, userRoutes } from './routes.js'
+import { createTaskRoutes, userRoutes } from './routes.js'
+import { createCloudinaryStorage } from './attachments.js'
 
 function requireDatabase(req, res, next) {
   if (mongoose.connection.readyState !== 1) throw databaseUnavailable()
   next()
 }
 
-export function createApp({ allowedOrigins = new Set(), production = false } = {}) {
+export function createApp({ allowedOrigins = new Set(), production = false, cloudinaryUrl, attachmentStorage = createCloudinaryStorage(cloudinaryUrl) } = {}) {
   const app = express()
   app.disable('x-powered-by')
   app.set('query parser', 'simple')
@@ -49,7 +50,7 @@ export function createApp({ allowedOrigins = new Set(), production = false } = {
   })
 
   const jsonBody = express.json({ limit: '16kb', inflate: false })
-  app.use('/api/tasks', jsonBody, requireDatabase, taskRoutes)
+  app.use('/api/tasks', jsonBody, requireDatabase, createTaskRoutes(attachmentStorage))
   app.use('/api/users', jsonBody, requireDatabase, userRoutes)
   app.use((req, res, next) => next(new ApiError(404, 'ROUTE_NOT_FOUND', 'Route not found.')))
   app.use(errorHandler)
